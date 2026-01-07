@@ -18,26 +18,6 @@ const OurToursTable = () => {
   );
 };
 
-const ReadMore = ({ info }) => {
-  const [isReadMore, setIsReadMore] = useState(false);
-  // const showLess = info.slice(0, 150);
-  const showLess = isReadMore ? info : `${info.slice(0, 150)}...`;
-  return (
-    <div>
-      <p className="text text-gray-500 text-[16px]">
-        {showLess}
-        <button
-          onClick={() => setIsReadMore(!isReadMore)}
-          className="text-emerald-500 font-bold flex justify-self-start
-          "
-        >
-          {isReadMore ? "Show less" : "...Read more"}
-        </button>
-      </p>
-    </div>
-  );
-};
-
 const ToursTable = ({ toursData }) => {
   const [tours, setTours] = useState(toursData);
 
@@ -46,12 +26,30 @@ const ToursTable = ({ toursData }) => {
     setTours(filteredTours);
   };
 
+  const onReset = () => {
+    setTours(toursData);
+  };
+
   return tours.map((tour) => {
     const { id, imageURl, info, name, price } = tour;
+    const [isReadMore, setIsReadMore] = useState(false);
+
+    const toggleText = () => {
+      if (isReadMore) {
+        setIsReadMore(false);
+      } else {
+        setIsReadMore(true);
+      }
+    };
+
+    const splicedInfo = !isReadMore
+      ? info.split(" ").splice(0, 30).join(" ")
+      : info;
+    //"bold bat" => ['bold', 'bat'] => ['bold'] => 'bold
 
     return (
-      <div key={id} className="py-6 px-8 w-88">
-        <div className="flex flex-col gap-2">
+      <div key={id} className="py-6 w-88 shadow-xl/20  ">
+        <div className="flex flex-col gap-2 ">
           <div className="relative">
             <img
               className="w-88 h-80 object-cover"
@@ -62,14 +60,35 @@ const ToursTable = ({ toursData }) => {
               {"$" + price}
             </p>
           </div>
-          <h3 className="text-xl font-medium ">{name}</h3>
-          <ReadMore info={info} />
-          <button
-            onClick={() => notInterested(id)}
-            className="text-[#10b981] text-[13px] border-2 py-1.5 w-full border-green-500 rounded-sm hover:bg-[#10b981] hover:text-white"
-          >
-            Not Interested
-          </button>
+          <div className="px-4 flex gap-2 flex-col">
+            <h3 className="text-xl font-medium  ">{name}</h3>
+
+            <div>
+              <p className="text text-gray-500 text-[16px]">
+                {splicedInfo}
+                <button
+                  onClick={toggleText}
+                  className="text-emerald-500 font-bold flex justify-self-start"
+                >
+                  {isReadMore ? "Show less" : "..Read more"}
+                </button>
+              </p>
+            </div>
+
+            <button
+              onClick={() => notInterested(id)}
+              className="text-[#10b981] text-[13px] border-2 py-1.5 w-full border-green-500 rounded-sm hover:bg-[#10b981] hover:text-white "
+            >
+              Not Interested
+            </button>
+
+            <button
+              onClick={() => onReset()}
+              className="text-[#148962] text-[13px] border-2 py-1.5 w-full border-green-500 rounded-sm hover:bg-[#10b981] hover:text-white "
+            >
+              Reset
+            </button>
+          </div>
         </div>
       </div>
     );
